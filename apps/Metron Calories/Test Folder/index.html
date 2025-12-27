@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Metron | History Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2220%22%20height%3D%2220%22%20rx%3D%226%22%20fill%3D%22%2310b981%22%2F%3E%3Cpath%20d%3D%22M6%2012L9%2015L13%209L18%2014%22%20stroke%3D%22white%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">
+
+    <style>
+        :root {
+            --font-main: 'Inter', sans-serif;
+            
+            /* Light Mode (Default) */
+            --primary: #10b981;
+            --primary-dark: #059669;
+            --bg-body: #F8FAFC;
+            --bg-card: #FFFFFF;
+            --bg-input: #f8fafc;
+            --border-color: #e2e8f0;
+            --text-main: #1e293b;
+            --text-sub: #64748b;
+            --bg-stat: rgba(255,255,255,0.15);
+            
+            /* Gradients */
+            --grad-hero: linear-gradient(135deg, #10b981 0%, #047857 100%);
+            --grad-btn: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            
+            /* Macro Colors */
+            --c-prot: #3b82f6; --bg-prot: #eff6ff;
+            --c-carb: #8b5cf6; --bg-carb: #f5f3ff;
+            --c-fat:  #f59e0b; --bg-fat:  #fffbeb;
+
+            /* Physics */
+            --radius-lg: 24px;
+            --radius-md: 16px;
+            --radius-sm: 12px;
+            --shadow-card: 0 10px 40px -10px rgba(0,0,0,0.08);
+            --trans: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        /* Dark Mode Override */
+        [data-theme="dark"] {
+            --bg-body: #0f172a;      /* Slate 900 */
+            --bg-card: #1e293b;      /* Slate 800 */
+            --bg-input: #334155;     /* Slate 700 */
+            --border-color: #334155;
+            --text-main: #f1f5f9;    /* Slate 100 */
+            --text-sub: #94a3b8;     /* Slate 400 */
+            --bg-stat: rgba(0,0,0,0.3);
+            --shadow-card: 0 10px 40px -10px rgba(0,0,0,0.3);
+
+            /* Adjust Macro backgrounds for dark mode contrast */
+            --bg-prot: rgba(59, 130, 246, 0.15);
+            --bg-carb: rgba(139, 92, 246, 0.15);
+            --bg-fat:  rgba(245, 158, 11, 0.15);
+            
+            --grad-btn: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        
+        body { 
+            font-family: var(--font-main); background-color: var(--bg-body); 
+            color: var(--text-main); line-height: 1.5; padding-bottom: 80px; 
+            -webkit-font-smoothing: antialiased;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* -- Responsive Layout -- */
+        .container { 
+            max-width: 480px; /* Mobile Default */
+            margin: 0 auto; 
+            padding: 24px 20px; 
+            transition: max-width 0.3s ease;
+        }
+
+        /* Desktop Grid Structure */
+        @media (min-width: 900px) {
+            .container { max-width: 1100px; padding-top: 40px; }
+            
+            .dashboard-layout {
+                display: grid;
+                grid-template-columns: 400px 1fr;
+                gap: 32px;
+                align-items: start;
+            }
+
+            /* Sticky Sidebar for Left Column */
+            .layout-col-left {
+                position: sticky;
+                top: 24px;
+            }
+        }
+
+        /* Header */
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+        .logo { 
+            font-size: 1.5rem; font-weight: 800; letter-spacing: -0.04em; color: var(--text-main);
+            display: flex; align-items: center; gap: 10px;
+        }
+        .logo svg { width: 32px; height: 32px; filter: drop-shadow(0 4px 6px rgba(16, 185, 129, 0.2)); }
+        
+        .header-controls { display: flex; gap: 12px; align-items: center; }
+        .icon-circle {
+            width: 40px; height: 40px; border-radius: 50%; background: var(--bg-card);
+            border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center;
+            font-weight: 700; color: var(--text-sub); cursor: pointer; transition: var(--trans);
+        }
+        .icon-circle:active { transform: scale(0.92); }
+        .lang-pill { background: var(--bg-card); padding: 4px; border-radius: 30px; border: 1px solid var(--border-color); display: flex; }
+        .l-btn { padding: 6px 14px; border-radius: 20px; border: none; background: transparent; font-size: 0.7rem; font-weight: 700; cursor: pointer; color: var(--text-sub); transition: var(--trans); }
+        .l-btn.active { background: var(--text-main); color: var(--bg-card); }
+
+        /* --- Hero Dashboard --- */
+        .hero {
+            background: var(--grad-hero); border-radius: var(--radius-lg); padding: 24px;
+            color: white; position: relative; overflow: hidden; margin-bottom: 24px;
+            box-shadow: 0 20px 40px -10px rgba(16, 185, 129, 0.4);
+            transition: var(--trans);
+        }
+        /* Desktop Hover Effect */
+        @media(min-width: 900px) { .hero:hover { transform: translateY(-2px); box-shadow: 0 25px 50px -10px rgba(16, 185, 129, 0.5); } }
+        
+        .hero::after {
+            content:''; position: absolute; top:-50%; right:-20%; width: 200px; height: 200px;
+            background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 70%);
+            border-radius: 50%; pointer-events: none;
+        }
+
+        /* Date Navigation Styles */
+        .date-nav {
+            display: flex; justify-content: center; align-items: center; gap: 16px;
+            margin-bottom: 16px; position: relative; z-index: 2;
+        }
+        .date-arrow {
+            background: rgba(255,255,255,0.2); border: none; color: white;
+            width: 32px; height: 32px; border-radius: 50%; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
+            transition: var(--trans); backdrop-filter: blur(4px);
+        }
+        .date-arrow:hover { background: rgba(255,255,255,0.3); }
+        
+        .date-label-container { position: relative; text-align: center; }
+        .date-text { 
+            font-size: 0.95rem; font-weight: 700; letter-spacing: 0.5px; 
+            cursor: pointer; padding: 4px 12px; border-radius: 12px; 
+            transition: var(--trans);
+        }
+        .date-text:hover { background: rgba(255,255,255,0.1); }
+        
+        #datePicker {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0; cursor: pointer; z-index: 5;
+        }
+
+        .hero-main { text-align: center; margin-bottom: 24px; }
+        .hero-num { font-size: 4rem; font-weight: 800; line-height: 1; letter-spacing: -2px; }
+        .hero-lbl { font-size: 0.85rem; font-weight: 500; opacity: 0.9; letter-spacing: 1px; text-transform: uppercase; margin-top: 4px; display: block;}
+
+        .macro-vis { display: flex; gap: 6px; height: 6px; width: 100%; border-radius: 6px; overflow: hidden; margin-bottom: 20px; background: rgba(0,0,0,0.2); }
+        .mv-seg { height: 100%; transition: width 0.5s ease; }
+        
+        .stats-row { 
+            display: flex; justify-content: space-between; 
+            background: var(--bg-stat); backdrop-filter: blur(10px);
+            padding: 16px; border-radius: var(--radius-md); border: 1px solid rgba(255,255,255,0.1);
+        }
+        .stat { text-align: center; flex: 1; }
+        .s-val { display: block; font-weight: 700; font-size: 1.1rem; margin-bottom: 2px; }
+        .s-lbl { font-size: 0.7rem; opacity: 0.9; text-transform: uppercase; font-weight: 600; }
+
+        /* Input Form */
+        .card { background: var(--bg-card); padding: 28px; border-radius: var(--radius-lg); box-shadow: var(--shadow-card); margin-bottom: 24px; border: 1px solid var(--border-color); transition: var(--trans); }
+        @media(min-width: 900px) { .card:hover { transform: translateY(-2px); box-shadow: 0 15px 40px -5px rgba(0,0,0,0.1); } }
+        
+        .label { font-size: 0.75rem; color: var(--text-sub); font-weight: 700; margin-bottom: 8px; display: block; text-transform: uppercase; letter-spacing: 0.5px; }
+        .modern-input { width: 100%; padding: 16px; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-size: 1rem; margin-bottom: 20px; outline: none; background: var(--bg-input); font-family: var(--font-main); transition: var(--trans); color: var(--text-main); font-weight: 500; }
+        .modern-input:focus { border-color: var(--primary); box-shadow: 0 4px 12px rgba(16, 185, 129, 0.1); transform: translateY(-1px); }
+        .btn-main { background: var(--grad-btn); color: white; border: none; padding: 18px; border-radius: var(--radius-md); font-weight: 700; cursor: pointer; width: 100%; font-size: 1rem; box-shadow: 0 10px 20px -5px rgba(30, 41, 59, 0.4); transition: var(--trans); letter-spacing: 0.5px; }
+        .btn-main:active { transform: scale(0.98); box-shadow: 0 5px 10px -5px rgba(30, 41, 59, 0.4); }
+
+        #newFoodSection { display: none; background: #ecfdf5; padding: 20px; border-radius: var(--radius-md); margin-bottom: 20px; border: 1px solid #a7f3d0; animation: slideIn 0.3s ease; }
+        [data-theme="dark"] #newFoodSection { background: #064e3b; border-color: #065f46; }
+        [data-theme="dark"] .nf-header { color: #a7f3d0; }
+        
+        @keyframes slideIn { from { opacity:0; transform:translateY(-10px); } to { opacity:1; transform:translateY(0); } }
+        .nf-header { color: #047857; font-size: 0.85rem; font-weight: 800; margin-bottom: 12px; display: block; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .field-group { display: flex; flex-direction: column; }
+        .mini-label { font-size: 0.65rem; font-weight: 800; text-transform: uppercase; margin-bottom: 4px; color: var(--text-sub); }
+        .grid-input { padding: 10px; font-size: 0.9rem; border-radius: var(--radius-sm); border: 1px solid #d1fae5; outline:none; background: white; color: var(--text-main); }
+        [data-theme="dark"] .grid-input { background: #111827; border-color: #374151; }
+        .grid-input:focus { border-color: var(--primary); }
+
+        /* Log List */
+        .log-list { list-style: none; padding-bottom: 20px; }
+        .log-item { background: var(--bg-card); padding: 20px; border-radius: var(--radius-md); margin-bottom: 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.02); border: 1px solid var(--border-color); transition: var(--trans); }
+        .li-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+        .li-title { font-weight: 700; font-size: 1.05rem; color: var(--text-main); }
+        .li-sub { font-weight: 500; font-size: 0.85rem; color: var(--text-sub); margin-top: 2px; }
+        .li-cal { font-weight: 800; font-size: 1.1rem; color: var(--text-main); background: var(--bg-body); padding: 4px 10px; border-radius: 8px; }
+        .li-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+        .pill { font-size: 0.7rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; display: flex; align-items: center; gap: 4px; }
+        .p-prot { background: var(--bg-prot); color: var(--c-prot); }
+        .p-carb { background: var(--bg-carb); color: var(--c-carb); }
+        .p-fat  { background: var(--bg-fat);  color: var(--c-fat); }
+        .del-btn { background: none; border: none; cursor: pointer; color: #cbd5e1; padding: 4px; margin-left: 8px; font-size: 1.2rem; transition: 0.2s; }
+        .del-btn:hover { color: #ef4444; }
+        .empty-state { text-align: center; padding: 40px 20px; color: var(--text-sub); font-size: 0.9rem; opacity: 0.7; }
+
+        /* Database Manager */
+        .db-trigger { text-align: center; margin: 0 0 40px 0; }
+        .db-link { color: var(--text-sub); font-size: 0.9rem; font-weight: 600; text-decoration: none; cursor: pointer; padding: 10px 20px; border-radius: 30px; transition: var(--trans); }
+        .db-link:hover { background: var(--border-color); color: var(--text-main); }
+        .db-view { display: none; background: var(--bg-card); padding: 24px; border-radius: var(--radius-lg); margin-bottom: 24px; box-shadow: var(--shadow-card); }
+        .db-item { padding: 16px 0; border-bottom: 1px solid var(--border-color); }
+        .edit-box { background: var(--bg-input); padding: 16px; border-radius: var(--radius-md); display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; border: 1px solid var(--border-color); }
+        .btn-sm { padding: 8px 16px; border-radius: 8px; border: none; cursor: pointer; font-size: 0.8rem; font-weight: 700; }
+        .btn-save { background: var(--primary); color: white; }
+        .btn-cancel { background: var(--border-color); color: var(--text-sub); }
+
+        .controls { display: flex; gap: 12px; margin-top: 12px; }
+        .btn-out { flex: 1; padding: 14px; border: 2px solid var(--border-color); background: transparent; border-radius: var(--radius-md); font-weight: 600; color: var(--text-sub); cursor: pointer; font-size: 0.9rem; transition: var(--trans); }
+        .btn-out:hover { border-color: var(--text-main); color: var(--text-main); background: var(--bg-card); }
+
+        /* Modal */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); z-index: 1000; justify-content: center; align-items: flex-end; backdrop-filter: blur(8px); }
+        @media (min-width: 500px) { .modal-overlay { align-items: center; } }
+        .modal-card { background: var(--bg-card); width: 100%; max-width: 440px; border-radius: 24px 24px 0 0; padding: 32px 24px; position: relative; box-shadow: 0 -10px 40px rgba(0,0,0,0.1); animation: slideUp 0.3s ease; }
+        @media (min-width: 500px) { .modal-card { border-radius: 24px; } }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        .m-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+        .m-title { font-size: 1.25rem; font-weight: 800; color: var(--text-main); }
+        .m-close { background: var(--bg-input); border:none; width:32px; height:32px; border-radius:50%; font-size:1.2rem; cursor:pointer; color:var(--text-sub); }
+        .step-row { display: flex; gap: 16px; margin-bottom: 24px; }
+        .step-icon { width: 40px; height: 40px; background: var(--bg-prot); color: var(--primary); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
+        .step-text h4 { font-size: 1rem; font-weight: 700; color: var(--text-main); margin-bottom: 4px; }
+        .step-text p { font-size: 0.9rem; color: var(--text-sub); line-height: 1.4; }
+
+        /* Utility */
+        .c-p { color: var(--c-prot); } .c-c { color: var(--c-carb); } .c-f { color: var(--c-fat); }
+        
+        /* Chart specific */
+        .chart-container { position: relative; height: 220px; width: 100%; }
+        /* Make chart taller on desktop for better visibility */
+        @media(min-width: 900px) { .chart-container { height: 300px; } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="logo">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="2" y="2" width="20" height="20" rx="6" fill="url(#gradLogo)"/>
+                <path d="M6 12L9 15L13 9L18 14" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <defs>
+                    <linearGradient id="gradLogo" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#10b981"/>
+                        <stop offset="1" stop-color="#047857"/>
+                    </linearGradient>
+                </defs>
+            </svg>
+            Metron
+        </div>
+        <div class="header-controls">
+            <button class="icon-circle" onclick="toggleTheme()" id="themeBtn">☀</button>
+            <button class="icon-circle" onclick="toggleHelp()">?</button>
+            <div class="lang-pill">
+                <button class="l-btn active" onclick="setLang('en')">EN</button>
+                <button class="l-btn" onclick="setLang('el')">GR</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="dashboard-layout">
+        <div class="layout-col-left">
+            <div class="hero">
+                <div class="date-nav">
+                    <button class="date-arrow" onclick="changeDate(-1)">&#8249;</button>
+                    <div class="date-label-container">
+                        <span id="dateDisplay" class="date-text">Today</span>
+                        <input type="date" id="datePicker" onchange="setDateFromPicker(this.value)">
+                    </div>
+                    <button class="date-arrow" onclick="changeDate(1)">&#8250;</button>
+                </div>
+
+                <div class="hero-main">
+                    <div class="hero-num" id="totalDisplay">0</div>
+                    <span class="hero-lbl" data-i18n="totalLabel">Calories Intake</span>
+                </div>
+                
+                <div class="macro-vis">
+                    <div id="barP" class="mv-seg" style="background:white; width:33%; opacity:0.9"></div>
+                    <div id="barC" class="mv-seg" style="background:white; width:33%; opacity:0.6"></div>
+                    <div id="barF" class="mv-seg" style="background:white; width:34%; opacity:0.3"></div>
+                </div>
+
+                <div class="stats-row">
+                    <div class="stat">
+                        <span class="s-val" id="totalProt">0</span>
+                        <span class="s-lbl" data-i18n="lblProt">Protein</span>
+                    </div>
+                    <div class="stat">
+                        <span class="s-val" id="totalCarb">0</span>
+                        <span class="s-lbl" data-i18n="lblCarb">Carbs</span>
+                    </div>
+                    <div class="stat">
+                        <span class="s-val" id="totalFat">0</span>
+                        <span class="s-lbl" data-i18n="lblFat">Fat</span>
+                    </div>
+                </div>
+            </div>
+
+            <form class="card" id="trackerForm" autocomplete="off">
+                <span class="label" data-i18n="foodLabel">Add Food</span>
+                <input list="foodListOptions" id="foodName" class="modern-input" placeholder="Search (e.g. Feta)..." required>
+                <datalist id="foodListOptions"></datalist>
+
+                <div id="newFoodSection">
+                    <span class="nf-header" data-i18n="newFoodTag">New Food Detected</span>
+                    <div class="grid-2">
+                        <div class="field-group">
+                            <span class="mini-label">Calories</span>
+                            <input type="number" id="calPer100" class="grid-input" placeholder="kcal" step="0.1">
+                        </div>
+                        <div class="field-group">
+                            <span class="mini-label c-p" data-i18n="lblProtShort">Prot</span>
+                            <input type="number" id="protPer100" class="grid-input" placeholder="g" step="0.1">
+                        </div>
+                        <div class="field-group">
+                            <span class="mini-label c-c" data-i18n="lblCarbShort">Carb</span>
+                            <input type="number" id="carbPer100" class="grid-input" placeholder="g" step="0.1">
+                        </div>
+                        <div class="field-group">
+                            <span class="mini-label c-f" data-i18n="lblFatShort">Fat</span>
+                            <input type="number" id="fatPer100" class="grid-input" placeholder="g" step="0.1">
+                        </div>
+                    </div>
+                </div>
+
+                <span class="label" data-i18n="gramsLabel">Weight (g)</span>
+                <input type="number" id="grams" class="modern-input" placeholder="100" required min="1">
+
+                <button type="submit" class="btn-main" data-i18n="addBtn">Add Entry</button>
+            </form>
+
+            <div class="db-trigger">
+                <a class="db-link" onclick="toggleDbView()">⚙️ <span data-i18n="manageDb">Manage Database</span></a>
+            </div>
+
+            <div class="db-view" id="dbView">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                    <h3 style="font-size:1.1rem; font-weight:700" data-i18n="dbTitle">My Foods</h3>
+                    <div style="display:flex; gap:8px">
+                         <button class="btn-sm" style="background:var(--border-color); color:var(--text-sub)" onclick="resetDb()">Reset</button>
+                         <button class="btn-sm" style="background:var(--primary); color:white" onclick="addNewDbItem()">+ New</button>
+                    </div>
+                </div>
+                <div id="dbList"></div>
+            </div>
+        </div>
+
+        <div class="layout-col-right">
+            <div class="card">
+                <span class="label" style="margin-bottom:12px;">Last 7 Days (kcal)</span>
+                <div class="chart-container">
+                    <canvas id="intakeChart"></canvas>
+                </div>
+            </div>
+
+            <ul class="log-list" id="logList"></ul>
+
+            <div class="controls">
+                <button class="btn-out" onclick="exportCSV()" data-i18n="exportBtn">Export Data</button>
+                <button class="btn-out" onclick="document.getElementById('fileInput').click()" data-i18n="importBtn">Import Data</button>
+                <input type="file" id="fileInput" accept=".csv" onchange="importCSV(this)" style="display:none">
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="helpModal" onclick="if(event.target === this) toggleHelp()">
+    <div class="modal-card">
+        <div class="m-header">
+            <span class="m-title" data-i18n="helpHeader">How it works</span>
+            <button class="m-close" onclick="toggleHelp()">×</button>
+        </div>
+        <div class="step-row"><div class="step-icon">🔍</div><div class="step-text"><h4 data-i18n="hStep1T">Search & Add</h4><p data-i18n="hStep1D">Type a food name...</p></div></div>
+        <div class="step-row"><div class="step-icon">⚖️</div><div class="step-text"><h4 data-i18n="hStep2T">Weigh & Track</h4><p data-i18n="hStep2D">Weigh your portion...</p></div></div>
+        <div class="step-row"><div class="step-icon">⚙️</div><div class="step-text"><h4 data-i18n="hStep3T">Manage Foods</h4><p data-i18n="hStep3D">Edit nutrition info...</p></div></div>
+        <div class="step-row"><div class="step-icon">🔒</div><div class="step-text"><h4 data-i18n="hStep4T">100% Private</h4><p data-i18n="hStep4D">Data stays on phone...</p></div></div>
+    </div>
+</div>
+
+<script>
+    // --- Data ---
+    const defaultFoods = [
+        { name: "Greek Yogurt (2%)", kCal: 73, p: 10, c: 4, f: 2 },
+        { name: "Greek Yogurt (10%)", kCal: 128, p: 9, c: 4, f: 10 },
+        { name: "Feta Cheese", kCal: 264, p: 14, c: 4, f: 21 },
+        { name: "Graviera Cheese", kCal: 380, p: 25, c: 0, f: 30 },
+        { name: "Milk (Whole)", kCal: 61, p: 3.2, c: 4.8, f: 3.3 },
+        { name: "Egg (Boiled)", kCal: 155, p: 13, c: 1.1, f: 11 },
+        { name: "Egg Whites", kCal: 52, p: 11, c: 0.7, f: 0.2 },
+        { name: "Butter", kCal: 717, p: 0.9, c: 0.1, f: 81 },
+        { name: "Chicken Breast (Boiled)", kCal: 165, p: 31, c: 0, f: 3.6 },
+        { name: "Chicken Thigh (Skinless)", kCal: 209, p: 26, c: 0, f: 10.9 },
+        { name: "Beef (Lean)", kCal: 250, p: 26, c: 0, f: 15 },
+        { name: "Steak", kCal: 271, p: 25, c: 0, f: 19 },
+        { name: "Pork Chop", kCal: 242, p: 27, c: 0, f: 14 },
+        { name: "Salmon", kCal: 208, p: 20, c: 0, f: 13 },
+        { name: "Tuna (Water)", kCal: 116, p: 26, c: 0, f: 1 },
+        { name: "Rice (White, Cooked)", kCal: 130, p: 2.7, c: 28, f: 0.3 },
+        { name: "Pasta (Cooked)", kCal: 131, p: 5, c: 25, f: 1.1 },
+        { name: "Potato (Boiled)", kCal: 87, p: 1.9, c: 20, f: 0.1 },
+        { name: "Oats", kCal: 389, p: 16.9, c: 66, f: 6.9 },
+        { name: "Bread (White)", kCal: 265, p: 9, c: 49, f: 3.2 },
+        { name: "Banana", kCal: 89, p: 1.1, c: 23, f: 0.3 },
+        { name: "Apple", kCal: 52, p: 0.3, c: 14, f: 0.2 },
+        { name: "Olive Oil", kCal: 884, p: 0, c: 0, f: 100 },
+        { name: "Almonds", kCal: 579, p: 21, c: 22, f: 50 },
+        { name: "Gyros (Pork)", kCal: 250, p: 18, c: 1, f: 20 },
+        { name: "Gyros (Chicken)", kCal: 160, p: 22, c: 1, f: 8 },
+        { name: "Souvlaki (Pork)", kCal: 240, p: 25, c: 1, f: 15 },
+        { name: "Spanakopita", kCal: 270, p: 8, c: 24, f: 16 },
+        { name: "Moussaka", kCal: 150, p: 6, c: 8, f: 10 },
+        { name: "Greek Salad", kCal: 140, p: 3, c: 5, f: 12 },
+        { name: "Honey", kCal: 304, p: 0.3, c: 82, f: 0 },
+        { name: "Chocolate", kCal: 546, p: 5, c: 61, f: 31 }
+    ];
+
+    let entries = [];
+    let foodDb = [];
+    let currentLang = 'en';
+    let editingDbIndex = -1;
+    let viewDate = new Date(); 
+    let intakeChart = null; // Chart instance
+
+    const t = {
+        en: {
+            totalLabel: "Calories Intake", foodLabel: "Add Food",
+            newFoodTag: "New Food Detected", addBtn: "Add Entry", 
+            exportBtn: "Export Data", importBtn: "Import Data",
+            manageDb: "Manage Database", dbTitle: "My Foods", 
+            importSuccess: "Database restored!",
+            lblProt: "Protein", lblCarb: "Carbs", lblFat: "Fat",
+            lblProtShort: "Prot", lblCarbShort: "Carb", lblFatShort: "Fat",
+            gramsLabel: "Weight (g)",
+            helpHeader: "How it works",
+            hStep1T: "Search & Add", hStep1D: "Type a food name. If new, enter its details per 100g once.",
+            hStep2T: "Weigh & Track", hStep2D: "Enter weight in grams. Metron calculates macros automatically.",
+            hStep3T: "Manage Foods", hStep3D: "Use 'Manage Database' to edit nutrition info.",
+            hStep4T: "100% Private", hStep4D: "Data stays on your device. Export to backup.",
+            today: "Today", yesterday: "Yesterday", emptyLog: "No entries for this day"
+        },
+        el: {
+            totalLabel: "Θερμίδες Ημέρας", foodLabel: "Προσθήκη Φαγητού",
+            newFoodTag: "Νέο Φαγητό", addBtn: "Προσθήκη", 
+            exportBtn: "Εξαγωγή", importBtn: "Εισαγωγή",
+            manageDb: "Βάση Δεδομένων", dbTitle: "Τα Φαγητά μου", 
+            importSuccess: "Η βάση ανανεώθηκε!",
+            lblProt: "Πρωτεΐνη", lblCarb: "Υδατ.", lblFat: "Λιπαρά",
+            lblProtShort: "Πρωτ", lblCarbShort: "Υδατ", lblFatShort: "Λιπ",
+            gramsLabel: "Βάρος (γρ)",
+            helpHeader: "Οδηγίες Χρήσης",
+            hStep1T: "Αναζήτηση", hStep1D: "Γράψτε όνομα. Αν είναι νέο, εισάγετε στοιχεία ανά 100γρ.",
+            hStep2T: "Ζύγισμα", hStep2D: "Εισάγετε βάρος. Το Metron υπολογίζει τα πάντα.",
+            hStep3T: "Διαχείριση", hStep3D: "Χρησιμοποιήστε τη 'Βάση Δεδομένων' για αλλαγές.",
+            hStep4T: "Ιδιωτικό", hStep4D: "Δεδομένα στη συσκευή. Κάντε Export για backup.",
+            today: "Σήμερα", yesterday: "Χθες", emptyLog: "Κανένα γεύμα"
+        }
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+        loadData();
+        initTheme();
+        render();
+        renderFoodOptions();
+        updateLang();
+        initChart(); // Initialize chart
+    });
+
+    // --- Theme Logic ---
+    function initTheme() {
+        const theme = localStorage.getItem('metronTheme') || 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+        document.getElementById('themeBtn').innerText = theme === 'dark' ? '🌙' : '☀';
+    }
+
+    function toggleTheme() {
+        const current = document.documentElement.getAttribute('data-theme');
+        const next = current === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('metronTheme', next);
+        document.getElementById('themeBtn').innerText = next === 'dark' ? '🌙' : '☀';
+        updateChartColor(); // Update chart colors
+    }
+
+    // --- Date Navigation Logic ---
+    function changeDate(days) {
+        viewDate.setDate(viewDate.getDate() + days);
+        render();
+    }
+
+    function setDateFromPicker(val) {
+        if(!val) return;
+        viewDate = new Date(val);
+        render();
+    }
+
+    function getDateKey(date) {
+        const offset = date.getTimezoneOffset();
+        const localDate = new Date(date.getTime() - (offset * 60 * 1000));
+        return localDate.toISOString().split('T')[0];
+    }
+
+    function getDisplayDate(date) {
+        const today = new Date();
+        const yesterday = new Date(); yesterday.setDate(today.getDate() - 1);
+        
+        const dKey = getDateKey(date);
+        const tKey = getDateKey(today);
+        const yKey = getDateKey(yesterday);
+
+        if (dKey === tKey) return t[currentLang].today;
+        if (dKey === yKey) return t[currentLang].yesterday;
+        
+        return date.toLocaleDateString(currentLang === 'el' ? 'el-GR' : 'en-GB', { day: 'numeric', month: 'short' });
+    }
+
+    function toggleHelp() {
+        const modal = document.getElementById('helpModal');
+        modal.style.display = (modal.style.display === 'flex') ? 'none' : 'flex';
+    }
+
+    const foodInput = document.getElementById('foodName');
+    const newFoodSection = document.getElementById('newFoodSection');
+    const calInput = document.getElementById('calPer100');
+    const protInput = document.getElementById('protPer100');
+    const carbInput = document.getElementById('carbPer100');
+    const fatInput = document.getElementById('fatPer100');
+
+    foodInput.addEventListener('input', function() {
+        const val = this.value.trim();
+        const exists = foodDb.find(f => f.name.toLowerCase() === val.toLowerCase());
+        if (exists) {
+            newFoodSection.style.display = 'none';
+            calInput.removeAttribute('required');
+        } else {
+            if(val.length > 1) {
+                newFoodSection.style.display = 'block';
+                calInput.setAttribute('required', 'true');
+            } else {
+                newFoodSection.style.display = 'none';
+            }
+        }
+    });
+
+    document.getElementById('trackerForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const foodName = foodInput.value.trim();
+        const grams = parseFloat(document.getElementById('grams').value);
+        
+        let foodData = foodDb.find(f => f.name.toLowerCase() === foodName.toLowerCase());
+
+        if (!foodData) {
+            foodData = {
+                name: foodName,
+                kCal: parseFloat(calInput.value) || 0,
+                p: parseFloat(protInput.value) || 0,
+                c: parseFloat(carbInput.value) || 0,
+                f: parseFloat(fatInput.value) || 0
+            };
+            foodDb.push(foodData);
+            saveDb();
+            renderFoodOptions();
+            renderDbList();
+        }
+
+        const multiplier = grams / 100;
+        const logDateKey = getDateKey(viewDate);
+
+        const entry = {
+            id: Date.now(),
+            date: logDateKey,
+            time: new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}),
+            name: foodName,
+            grams: grams,
+            kCalRate: foodData.kCal,
+            pRate: foodData.p || 0,
+            cRate: foodData.c || 0,
+            fRate: foodData.f || 0,
+            total: Math.round(foodData.kCal * multiplier),
+            totalP: Math.round((foodData.p || 0) * multiplier),
+            totalC: Math.round((foodData.c || 0) * multiplier),
+            totalF: Math.round((foodData.f || 0) * multiplier)
+        };
+
+        entries.unshift(entry);
+        saveEntries();
+        render();
+        updateChartData(); // Update Chart
+        
+        foodInput.value = '';
+        document.getElementById('grams').value = '';
+        calInput.value = ''; protInput.value = ''; carbInput.value = ''; fatInput.value = '';
+        newFoodSection.style.display = 'none';
+        foodInput.focus();
+    });
+
+    function render() {
+        const list = document.getElementById('logList');
+        list.innerHTML = '';
+        
+        const dateString = getDateKey(viewDate);
+        document.getElementById('dateDisplay').innerText = getDisplayDate(viewDate);
+        document.getElementById('datePicker').value = dateString;
+
+        const todaysEntries = entries.filter(e => e.date === dateString);
+        const strings = t[currentLang];
+        
+        let sumCal = 0, sumP = 0, sumC = 0, sumF = 0;
+
+        if (todaysEntries.length === 0) {
+            list.innerHTML = `<div class="empty-state">${strings.emptyLog}</div>`;
+        } else {
+            todaysEntries.forEach(e => {
+                sumCal += e.total;
+                sumP += e.totalP || 0;
+                sumC += e.totalC || 0;
+                sumF += e.totalF || 0;
+
+                const li = document.createElement('li');
+                li.className = 'log-item';
+                li.innerHTML = `
+                    <div class="li-head">
+                        <div>
+                            <div class="li-title">${e.name}</div>
+                            <div class="li-sub">${e.grams}g</div>
+                        </div>
+                        <div style="display:flex; align-items:center;">
+                            <span class="li-cal">${e.total}</span>
+                            <button class="del-btn" onclick="deleteEntry(${e.id})">×</button>
+                        </div>
+                    </div>
+                    <div class="li-pills">
+                        <span class="pill p-prot">${e.totalP}p</span>
+                        <span class="pill p-carb">${e.totalC}c</span>
+                        <span class="pill p-fat">${e.totalF}f</span>
+                    </div>
+                `;
+                list.appendChild(li);
+            });
+        }
+
+        document.getElementById('totalDisplay').innerText = sumCal;
+        document.getElementById('totalProt').innerText = sumP + "g";
+        document.getElementById('totalCarb').innerText = sumC + "g";
+        document.getElementById('totalFat').innerText = sumF + "g";
+
+        const totalMass = sumP + sumC + sumF;
+        if(totalMass > 0) {
+            document.getElementById('barP').style.width = (sumP / totalMass * 100) + "%";
+            document.getElementById('barC').style.width = (sumC / totalMass * 100) + "%";
+            document.getElementById('barF').style.width = (sumF / totalMass * 100) + "%";
+        } else {
+            document.getElementById('barP').style.width = "33%";
+            document.getElementById('barC').style.width = "33%";
+            document.getElementById('barF').style.width = "34%";
+        }
+    }
+
+    // --- Chart.js Logic ---
+    function initChart() {
+        const ctx = document.getElementById('intakeChart').getContext('2d');
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        Chart.defaults.color = '#64748b';
+        
+        intakeChart = new Chart(ctx, {
+            type: 'bar',
+            data: getChartData(),
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: true, position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } },
+                    tooltip: {
+                        backgroundColor: 'rgba(30, 41, 59, 0.9)',
+                        padding: 10,
+                        cornerRadius: 8,
+                        titleFont: { weight: 'bold' },
+                        callbacks: {
+                            label: function(context) {
+                                return ` ${context.dataset.label}: ${Math.round(context.raw)} kcal`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        stacked: true,
+                        beginAtZero: true,
+                        grid: { color: 'rgba(0,0,0,0.05)' },
+                        border: { display: false }
+                    },
+                    x: {
+                        stacked: true,
+                        grid: { display: false },
+                        border: { display: false }
+                    }
+                },
+                animation: { duration: 500 }
+            }
+        });
+        updateChartColor();
+    }
+
+    function getChartData() {
+        // Get last 7 days including today
+        const labels = [];
+        const dataP = [];
+        const dataC = [];
+        const dataF = [];
+        const today = new Date();
+        
+        for (let i = 6; i >= 0; i--) {
+            const d = new Date();
+            d.setDate(today.getDate() - i);
+            const dateKey = getDateKey(d);
+            
+            // Format label (e.g. "Mon" or "12/10")
+            const label = d.toLocaleDateString(currentLang === 'el' ? 'el-GR' : 'en-GB', { weekday: 'short' });
+            labels.push(label);
+
+            // Sum macros (in Grams)
+            const daysEntries = entries.filter(e => e.date === dateKey);
+            const p = daysEntries.reduce((sum, item) => sum + (item.totalP || 0), 0);
+            const c = daysEntries.reduce((sum, item) => sum + (item.totalC || 0), 0);
+            const f = daysEntries.reduce((sum, item) => sum + (item.totalF || 0), 0);
+
+            // Convert to Calories for the visual stack
+            dataP.push(p * 4);
+            dataC.push(c * 4);
+            dataF.push(f * 9);
+        }
+
+        return {
+            labels: labels,
+            datasets: [
+                {
+                    label: 'Protein',
+                    data: dataP,
+                    backgroundColor: '#3b82f6',
+                    borderRadius: 4
+                },
+                {
+                    label: 'Carbs',
+                    data: dataC,
+                    backgroundColor: '#8b5cf6',
+                    borderRadius: 4
+                },
+                {
+                    label: 'Fat',
+                    data: dataF,
+                    backgroundColor: '#f59e0b',
+                    borderRadius: 4
+                }
+            ]
+        };
+    }
+
+    function updateChartData() {
+        if(!intakeChart) return;
+        const newData = getChartData();
+        intakeChart.data = newData;
+        intakeChart.update();
+    }
+
+    function updateChartColor() {
+        if(!intakeChart) return;
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        
+        // Update Grid Colors
+        intakeChart.options.scales.y.grid.color = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)';
+        intakeChart.defaults.color = isDark ? '#94a3b8' : '#64748b';
+        intakeChart.update();
+    }
+
+    // --- DB, Storage, Export Functions ---
+    function renderDbList() {
+        const list = document.getElementById('dbList');
+        list.innerHTML = '';
+        foodDb.sort((a,b) => a.name.localeCompare(b.name));
+        const strings = t[currentLang];
+
+        foodDb.forEach((f, index) => {
+            const div = document.createElement('div');
+            div.className = 'db-item';
+            if (editingDbIndex === index) {
+                div.innerHTML = `
+                    <input type="text" id="ed-name-${index}" class="grid-input" value="${f.name}" style="width:100%; margin-bottom:8px; font-weight:700">
+                    <div class="edit-box">
+                        <div class="field-group"><span class="mini-label">Cals</span><input type="number" id="ed-cal-${index}" class="grid-input" value="${f.kCal}"></div>
+                        <div class="field-group"><span class="mini-label c-p">${strings.lblProtShort}</span><input type="number" id="ed-p-${index}" class="grid-input" value="${f.p||0}"></div>
+                        <div class="field-group"><span class="mini-label c-c">${strings.lblCarbShort}</span><input type="number" id="ed-c-${index}" class="grid-input" value="${f.c||0}"></div>
+                        <div class="field-group"><span class="mini-label c-f">${strings.lblFatShort}</span><input type="number" id="ed-f-${index}" class="grid-input" value="${f.f||0}"></div>
+                    </div>
+                    <div style="display:flex; gap:10px; margin-top:12px; justify-content:flex-end">
+                        <button class="btn-sm btn-cancel" onclick="cancelDbEdit()">Cancel</button>
+                        <button class="btn-sm btn-save" onclick="saveDbEdit(${index})">Save</button>
+                    </div>
+                `;
+            } else {
+                div.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <div>
+                            <div style="font-weight:700; color:var(--text-main)">${f.name}</div>
+                            <div style="font-size:0.8rem; color:var(--text-sub); margin-top:4px">
+                                ${f.kCal} kcal • <span class="c-p">P:${f.p||0}</span> <span class="c-c">C:${f.c||0}</span> <span class="c-f">F:${f.f||0}</span>
+                            </div>
+                        </div>
+                        <div style="display:flex; gap:12px;">
+                             <a style="cursor:pointer; color:var(--text-sub); font-size:1.2rem;" onclick="startDbEdit(${index})">✎</a>
+                             <a style="cursor:pointer; color:#ef4444; font-size:1.2rem;" onclick="deleteDbItem(${index})">🗑</a>
+                        </div>
+                    </div>
+                `;
+            }
+            list.appendChild(div);
+        });
+    }
+
+    function renderFoodOptions() {
+        const dataList = document.getElementById('foodListOptions');
+        dataList.innerHTML = '';
+        foodDb.sort((a,b) => a.name.localeCompare(b.name));
+        foodDb.forEach(f => {
+            const opt = document.createElement('option');
+            opt.value = f.name;
+            dataList.appendChild(opt);
+        });
+    }
+
+    function addNewDbItem() { foodDb.unshift({ name: "", kCal: 0, p:0, c:0, f:0 }); editingDbIndex = 0; renderDbList(); }
+    function startDbEdit(index) { editingDbIndex = index; renderDbList(); }
+    function cancelDbEdit() { editingDbIndex = -1; foodDb = foodDb.filter(f => f.name !== ""); renderDbList(); }
+    function saveDbEdit(index) {
+        const name = document.getElementById(`ed-name-${index}`).value.trim();
+        const kCal = parseFloat(document.getElementById(`ed-cal-${index}`).value);
+        const p = parseFloat(document.getElementById(`ed-p-${index}`).value);
+        const c = parseFloat(document.getElementById(`ed-c-${index}`).value);
+        const f = parseFloat(document.getElementById(`ed-f-${index}`).value);
+        if(!name) return;
+        foodDb[index] = { name, kCal, p, c, f };
+        editingDbIndex = -1; saveDb(); renderDbList(); renderFoodOptions();
+    }
+    function deleteDbItem(index) { if(confirm('Delete item?')) { foodDb.splice(index, 1); saveDb(); renderDbList(); renderFoodOptions(); } }
+    function toggleDbView() { const view = document.getElementById('dbView'); view.style.display = (view.style.display === 'block') ? 'none' : 'block'; if(view.style.display === 'block') renderDbList(); }
+    function resetDb() { if(confirm('Reset database?')) { foodDb = defaultFoods; saveDb(); renderDbList(); renderFoodOptions(); } }
+
+    function loadData() {
+        const storedEntries = localStorage.getItem('metronEntries');
+        if (storedEntries) entries = JSON.parse(storedEntries);
+        const storedDb = localStorage.getItem('metronFoodDb');
+        if (storedDb) { 
+            let saved = JSON.parse(storedDb);
+            saved = saved.map(savedItem => {
+                const defaultItem = defaultFoods.find(d => d.name === savedItem.name);
+                if (defaultItem && (!savedItem.p && !savedItem.c && !savedItem.f)) { return { ...defaultItem }; }
+                return savedItem;
+            });
+            foodDb = saved; saveDb(); 
+        } else { foodDb = defaultFoods; saveDb(); }
+    }
+    
+    function saveEntries() { localStorage.setItem('metronEntries', JSON.stringify(entries)); }
+    function saveDb() { localStorage.setItem('metronFoodDb', JSON.stringify(foodDb)); }
+    function deleteEntry(id) { 
+        entries = entries.filter(e => e.id !== id); 
+        saveEntries(); 
+        render(); 
+        updateChartData(); // Update Chart
+    }
+
+    function exportCSV() {
+        let csv = "\uFEFFDate,Time,Food,Grams,Kcal,Prot,Carb,Fat,TotalKcal,TotalProt,TotalCarb,TotalFat\n";
+        entries.forEach(e => { 
+            csv += `${e.date},${e.time},"${e.name}",${e.grams},${e.kCalRate},${e.pRate||0},${e.cRate||0},${e.fRate||0},${e.total},${e.totalP||0},${e.totalC||0},${e.totalF||0}\n`; 
+        });
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = `metron_export_${new Date().toISOString().split('T')[0]}.csv`;
+        link.click();
+    }
+
+    function importCSV(input) {
+        const file = input.files[0];
+        if(!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const rows = e.target.result.split('\n').slice(1);
+            rows.forEach(r => {
+                if(!r.trim()) return;
+                const c = r.match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g);
+                if(c && c.length >= 9) { 
+                    const name = c[2].replace(/"/g,'');
+                    entries.push({
+                        id: Date.now() + Math.random(),
+                        date: c[0], time: c[1], name: name,
+                        grams: parseFloat(c[3]), 
+                        kCalRate: parseFloat(c[4]), pRate: parseFloat(c[5])||0, cRate: parseFloat(c[6])||0, fRate: parseFloat(c[7])||0,
+                        total: parseInt(c[8]), totalP: parseInt(c[9])||0, totalC: parseInt(c[10])||0, totalF: parseInt(c[11])||0
+                    });
+                    const exists = foodDb.find(f => f.name.toLowerCase() === name.toLowerCase());
+                    if (!exists && parseFloat(c[4]) > 0) {
+                        foodDb.push({ name, kCal: parseFloat(c[4]), p: parseFloat(c[5])||0, c: parseFloat(c[6])||0, f: parseFloat(c[7])||0 });
+                    }
+                }
+            });
+            saveEntries(); saveDb(); render(); renderFoodOptions(); updateChartData();
+            alert(t[currentLang].importSuccess);
+        };
+        reader.readAsText(file);
+        input.value = '';
+    }
+
+    function setLang(lang) {
+        currentLang = lang;
+        document.querySelectorAll('.l-btn').forEach(b => b.classList.remove('active'));
+        document.querySelector(`.l-btn[onclick="setLang('${lang}')"]`).classList.add('active');
+        updateLang();
+        render(); renderDbList(); updateChartData();
+    }
+    function updateLang() {
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+            const key = el.getAttribute('data-i18n');
+            if(t[currentLang][key]) el.innerText = t[currentLang][key];
+        });
+    }
+</script>
+</body>
+</html>
