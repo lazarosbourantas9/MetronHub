@@ -16,6 +16,7 @@
   --radius:18px;
   --radius2:22px;
   --max:1120px;
+  --accent: #5a6eff;
 }
 
 /* RESET */
@@ -68,6 +69,8 @@ nav{display:flex;gap:8px;flex-wrap:wrap}
   background:rgba(255,255,255,.06);
   color:var(--muted);
   cursor:pointer;
+  text-decoration: none;
+  font-size: 14px;
 }
 
 /* HERO */
@@ -77,113 +80,185 @@ nav{display:flex;gap:8px;flex-wrap:wrap}
   border:1px solid var(--line);
   background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.04));
   box-shadow:var(--shadow);
-  padding:26px;
+  padding:40px;
   animation:heroFadeUp .9s cubic-bezier(.22,.61,.36,1) both;
 }
-.heroGrid{display:grid;grid-template-columns:1.25fr .75fr;gap:22px}
+.heroGrid{display:grid;grid-template-columns:1.25fr .75fr;gap:32px}
 .hero h2{
   font-size:clamp(28px,4.5vw,46px);
   margin:0 0 10px;
+  letter-spacing: -0.02em;
 }
 .hero p{
   color:var(--muted);
-  font-size:15px;
-  line-height:1.55;
+  font-size:16px;
+  line-height:1.6;
 }
 .actions{
   display:flex;gap:10px;flex-wrap:wrap;
-  margin-top:16px;
+  margin-top:24px;
 }
 .btn{
-  padding:10px 14px;
+  padding:12px 20px;
   border-radius:14px;
   border:1px solid var(--line);
   background:rgba(255,255,255,.1);
   color:var(--text);
+  text-decoration: none;
+  font-weight: 500;
 }
 .heroSide{
   border:1px solid var(--line);
   border-radius:18px;
-  padding:16px;
+  padding:24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255,255,255,0.02);
+  font-weight: 500;
+  text-align: center;
 }
 
 /* BUTTON SPRING */
-.btn,.pill{
+.btn,.pill,.card{
   transition:
-    transform .35s cubic-bezier(.34,1.56,.64,1),
-    box-shadow .35s ease,
-    background .2s ease;
+    transform .3s cubic-bezier(.34,1.56,.64,1),
+    box-shadow .3s ease,
+    background .2s ease,
+    border-color .3s ease;
 }
 .btn:hover,.pill:hover{
   transform:translateY(-2px) scale(1.03);
-  box-shadow:0 14px 40px rgba(0,0,0,.35);
+  box-shadow:0 10px 25px rgba(0,0,0,0.2);
+  background: rgba(255,255,255,0.15);
 }
 
 /* SECTIONS */
-section{padding:34px 0}
+section{padding:50px 0}
 .sectionIntro{
   max-width:65ch;
   color:var(--muted);
-  margin-bottom:18px;
+  margin-bottom:24px;
+  line-height: 1.6;
 }
-.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:20px}
 
-/* CARDS */
-.card,.mini{
-  opacity:0;
-  transform:translateY(20px) scale(.98);
-  transition:
-    opacity .7s ease,
-    transform .7s cubic-bezier(.22,.61,.36,1);
-}
-.reveal{
-  opacity:1;
-  transform:none;
+/* APP CARDS (The Link Styling) */
+.card {
+  grid-column: span 6;
+  text-decoration: none;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: linear-gradient(145deg, rgba(255,255,255,0.07), rgba(255,255,255,0.03));
+  position: relative;
+  overflow: hidden;
 }
 
-.card{
-  grid-column:span 6;
-  border-radius:var(--radius);
-  border:1px solid var(--line);
-  background:rgba(255,255,255,.05);
-  padding:18px;
+.card:hover {
+  transform: translateY(-6px);
+  background: rgba(255,255,255,0.09);
+  border-color: rgba(255,255,255,0.25);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.3);
 }
+
+.card h4 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
 .cardHeader{
   display:flex;
   align-items:center;
-  gap:12px;
-  margin-bottom:6px;
-}
-.appLogo{
-  width:36px;
-  height:36px;
-  border-radius:10px;
-  background:rgba(255,255,255,.08);
-  border:1px solid var(--line);
-  flex-shrink:0;
-}
-.card:hover .appLogo{
-  transform:scale(1.05);
-  transition:transform .35s cubic-bezier(.34,1.56,.64,1);
+  gap:16px;
 }
 
+.appLogo{
+  width:48px;
+  height:48px;
+  border-radius:12px;
+  background:rgba(255,255,255,.08);
+  border:1px solid var(--line);
+  object-fit: cover;
+}
+
+/* MINI CARDS */
 .mini{
   grid-column:span 4;
   border-radius:var(--radius);
   border:1px solid var(--line);
   background:rgba(255,255,255,.05);
-  padding:18px;
+  padding:24px;
 }
-.mini h4{margin:0 0 8px}
-.mini ul{margin:0;padding-left:18px;color:var(--muted);font-size:14px}
+.mini h4{margin:0 0 12px; font-size: 18px;}
+.mini ul{margin:0;padding-left:18px;color:var(--muted);font-size:14px; line-height: 1.8;}
 
-/* MOBILE */
+/* FOOTER */
+footer {
+  margin-top: 80px;
+  padding: 40px 0;
+  border-top: 1px solid var(--line);
+  background: rgba(0,0,0,0.2);
+}
+.footerFlex {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--muted);
+  font-size: 14px;
+}
+.footerLinks { display: flex; gap: 20px; }
+.footerLinks a { color: var(--muted); text-decoration: none; transition: color 0.2s; cursor: pointer; }
+.footerLinks a:hover { color: var(--text); }
+
+/* MODAL (Privacy Policy) */
+.modal {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(0,0,0,0.85);
+  backdrop-filter: blur(8px);
+  display: none; align-items: center; justify-content: center;
+  padding: 20px;
+}
+.modal:target { display: flex; }
+.modalContent {
+  background: #16181d;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  max-width: 600px; width: 100%;
+  max-height: 80vh; overflow-y: auto;
+  padding: 30px; position: relative;
+}
+.closeModal {
+  position: absolute; top: 15px; right: 20px;
+  font-size: 24px; color: var(--muted); text-decoration: none;
+}
+
+/* REVEAL ANIMATIONS */
+.card,.mini{
+  opacity:0;
+  transform:translateY(20px) scale(.98);
+  transition: opacity .7s ease, transform .7s cubic-bezier(.22,.61,.36,1);
+}
+.reveal{ opacity:1; transform:none; }
+
 @media(max-width:900px){
   .heroGrid{grid-template-columns:1fr}
   .card,.mini{grid-column:span 12}
+  .footerFlex { flex-direction: column; gap: 20px; text-align: center; }
 }
 
-/* ANIMATIONS */
 @keyframes heroFadeUp{
   from{opacity:0;transform:translateY(18px) scale(.985)}
   to{opacity:1;transform:none}
@@ -209,93 +284,98 @@ section{padding:34px 0}
 </header>
 
 <main>
-
-<!-- HERO -->
-<div class="wrap hero">
-  <div class="heroCard">
-    <div class="heroGrid">
-      <div>
-        <h2 data-i18n="hero.title"></h2>
-        <p data-i18n="hero.p1"></p>
-        <p data-i18n="hero.p2"></p>
-        <div class="actions">
-          <a class="btn" href="#apps" data-i18n="hero.ctaApps"></a>
-          <a class="btn" href="#philosophy" data-i18n="hero.ctaPhilosophy"></a>
+  <div class="wrap hero">
+    <div class="heroCard">
+      <div class="heroGrid">
+        <div>
+          <h2 data-i18n="hero.title"></h2>
+          <p data-i18n="hero.p1"></p>
+          <p data-i18n="hero.p2"></p>
+          <div class="actions">
+            <a class="btn" href="#apps" data-i18n="hero.ctaApps"></a>
+            <a class="btn" href="#philosophy" data-i18n="hero.ctaPhilosophy" style="background:transparent"></a>
+          </div>
         </div>
+        <aside class="heroSide" data-i18n="hero.side"></aside>
       </div>
-      <aside class="heroSide" data-i18n="hero.side"></aside>
     </div>
+  </div>
+
+  <section id="philosophy" class="wrap">
+    <h3 data-i18n="philosophy.title"></h3>
+    <p class="sectionIntro" data-i18n="philosophy.p1"></p>
+    <div class="grid">
+      <div class="mini">
+        <h4 data-i18n="philosophy.own.title"></h4>
+        <ul>
+          <li data-i18n="philosophy.own.li1"></li>
+          <li data-i18n="philosophy.own.li2"></li>
+          <li data-i18n="philosophy.own.li3"></li>
+          <li data-i18n="philosophy.own.li4"></li>
+        </ul>
+      </div>
+      <div class="mini">
+        <h4 data-i18n="philosophy.simple.title"></h4>
+        <ul>
+          <li data-i18n="philosophy.simple.li1"></li>
+          <li data-i18n="philosophy.simple.li2"></li>
+          <li data-i18n="philosophy.simple.li3"></li>
+          <li data-i18n="philosophy.simple.li4"></li>
+        </ul>
+      </div>
+      <div class="mini">
+        <h4 data-i18n="philosophy.visual.title"></h4>
+        <ul>
+          <li data-i18n="philosophy.visual.li1"></li>
+          <li data-i18n="philosophy.visual.li2"></li>
+          <li data-i18n="philosophy.visual.li3"></li>
+          <li data-i18n="philosophy.visual.li4"></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="apps" class="wrap">
+    <h3 data-i18n="apps.title"></h3>
+    <p class="sectionIntro" data-i18n="apps.intro"></p>
+    <div class="grid">
+      <a href="apps/Metron Finances/TestFolder/index.html" class="card">
+        <div class="cardHeader">
+          <img src="apps/Metron Finances/TestFolder/Finora.webp" class="appLogo" alt="Finances"/>
+          <h4>Metron Finances</h4>
+        </div>
+        <p data-i18n="apps.finances"></p>
+      </a>
+      <a href="apps/Metron Calories/Test Folder/index.html" class="card">
+        <div class="cardHeader">
+          <img src="apps/Metron Calories/Test Folder/metroncalories.svg" class="appLogo" alt="Calories"/>
+          <h4>Metron Calories</h4>
+        </div>
+        <p data-i18n="apps.calories"></p>
+      </a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap footerFlex">
+    <div>© 2024 Metron Hub. Built for improvement and privacy.</div>
+    <div class="footerLinks">
+      <a href="#privacy" data-i18n="footer.privacy"></a>
+      <a href="mailto:hello@metronhub.com">Contact</a>
+    </div>
+  </div>
+</footer>
+
+<div id="privacy" class="modal">
+  <div class="modalContent">
+    <a href="#" class="closeModal">&times;</a>
+    <h2 data-i18n="privacy.title"></h2>
+    <div data-i18n="privacy.content" style="color:var(--muted); line-height: 1.6;"></div>
   </div>
 </div>
 
-<!-- PHILOSOPHY -->
-<section id="philosophy" class="wrap">
-  <h3 data-i18n="philosophy.title"></h3>
-  <p class="sectionIntro" data-i18n="philosophy.p1"></p>
-  <p class="sectionIntro" data-i18n="philosophy.p2"></p>
-
-  <div class="grid">
-    <div class="mini">
-      <h4 data-i18n="philosophy.own.title"></h4>
-      <ul>
-        <li data-i18n="philosophy.own.li1"></li>
-        <li data-i18n="philosophy.own.li2"></li>
-        <li data-i18n="philosophy.own.li3"></li>
-        <li data-i18n="philosophy.own.li4"></li>
-      </ul>
-    </div>
-
-    <div class="mini">
-      <h4 data-i18n="philosophy.simple.title"></h4>
-      <ul>
-        <li data-i18n="philosophy.simple.li1"></li>
-        <li data-i18n="philosophy.simple.li2"></li>
-        <li data-i18n="philosophy.simple.li3"></li>
-        <li data-i18n="philosophy.simple.li4"></li>
-      </ul>
-    </div>
-
-    <div class="mini">
-      <h4 data-i18n="philosophy.visual.title"></h4>
-      <ul>
-        <li data-i18n="philosophy.visual.li1"></li>
-        <li data-i18n="philosophy.visual.li2"></li>
-        <li data-i18n="philosophy.visual.li3"></li>
-        <li data-i18n="philosophy.visual.li4"></li>
-      </ul>
-    </div>
-  </div>
-
-  <p class="sectionIntro" style="margin-top:16px" data-i18n="philosophy.footer"></p>
-</section>
-
-<section id="apps" class="wrap">
-  <h3 data-i18n="apps.title"></h3>
-  <p class="sectionIntro" data-i18n="apps.intro"></p>
-
-  <div class="grid">
-    <a href="apps/Metron Finances/TestFolder/index.html" class="card">
-      <div class="cardHeader">
-        <img src="apps/Metron Finances/TestFolder/Finora.webp" class="appLogo" />
-        <h4>Metron Finances</h4>
-      </div>
-      <p data-i18n="apps.finances"></p>
-    </a>
-
-    <a href="apps/Metron Calories/Test Folder/index.html" class="card">
-      <div class="cardHeader">
-        <img src="apps/Metron Calories/Test Folder/metroncaloriessmall.jpg" class="appLogo" />
-        <h4>Metron Calories</h4>
-      </div>
-      <p data-i18n="apps.calories"></p>
-    </a>
-  </div>
-</section>
-
-</main>
-
 <script>
-/* LANGUAGE */
 const translations={
   el:{
     nav:{apps:"Εφαρμογές",philosophy:"Φιλοσοφία"},
@@ -304,23 +384,26 @@ const translations={
       p1:"Δημιούργησε, φόρτωσε και κατανόησε τα προσωπικά σου δεδομένα — χωρίς πολύπλοκα εργαλεία και χωρίς να τα κλειδώνεις κάπου.",
       p2:"Απλές web εφαρμογές που μετατρέπουν αρχεία CSV σε καθαρή εικόνα, αυτοματισμούς και ουσιαστική ανάλυση.",
       ctaApps:"→ Δες τις εφαρμογές",
-      ctaPhilosophy:"→ Πώς λειτουργεί",
+      ctaPhilosophy:"Πώς λειτουργεί",
       side:"CSV-first • Αυτοματισμοί • Οπτικοποίηση"
     },
     philosophy:{
       title:"Η φιλοσοφία μας",
-      p1:"Οι περισσότεροι άνθρωποι καταγράφουν δεδομένα.",
-      p2:"Ελάχιστοι όμως τα χρησιμοποιούν πραγματικά.",
+      p1:"Οι περισσότεροι άνθρωποι καταγράφουν δεδομένα. Ελάχιστοι όμως τα χρησιμοποιούν πραγματικά.",
       own:{title:"Τα δεδομένα είναι δικά σου",li1:"Εισαγωγή & εξαγωγή CSV",li2:"Καμία εξάρτηση από κλειστά formats",li3:"Πλήρης έλεγχος του περιεχομένου",li4:"Φεύγεις όποτε θέλεις"},
       simple:{title:"Λιγότερη τριβή, περισσότερη ουσία",li1:"Γρήγορη καταγραφή & επεξεργασία",li2:"Αυτόματοι υπολογισμοί",li3:"Έξυπνες προεπιλογές",li4:"Καθαρό UI"},
-      visual:{title:"Κατανόηση μέσω εικόνας",li1:"Διαγράμματα",li2:"Τάσεις",li3:"Σύγκριση",li4:"Εστίαση στο νόημα"},
-      footer:"Γιατί τα δεδομένα έχουν αξία μόνο όταν τα καταλαβαίνεις."
+      visual:{title:"Κατανόηση μέσω εικόνας",li1:"Διαγράμματα",li2:"Τάσεις",li3:"Σύγκριση",li4:"Εστίαση στο νόημα"}
     },
     apps:{
       title:"Οι εφαρμογές",
-      intro:"Κάθε εφαρμογή λύνει ένα συγκεκριμένο πρόβλημα.",
-      finances:"Κατανόηση προσωπικών οικονομικών.",
-      calories:"Ημερήσια καταγραφή διατροφής."
+      intro:"Κάθε εφαρμογή λύνει ένα συγκεκριμένο πρόβλημα διατηρώντας την ίδια φιλοσοφία.",
+      finances:"Κατανόηση προσωπικών οικονομικών και παρακολούθηση εξόδων.",
+      calories:"Ημερήσια καταγραφή διατροφής και θερμίδων."
+    },
+    footer:{privacy:"Πολιτική Απορρήτου"},
+    privacy:{
+      title:"Πολιτική Απορρήτου",
+      content:"<p>Το Metron Hub δεν συλλέγει, δεν αποθηκεύει και δεν μοιράζεται τα προσωπικά σας δεδομένα. Όλες οι εφαρμογές λειτουργούν τοπικά στον περιηγητή σας (Client-side). Τα αρχεία CSV που φορτώνετε παραμένουν στη συσκευή σας.</p>"
     }
   },
   en:{
@@ -330,30 +413,31 @@ const translations={
       p1:"Create, load and understand your personal data without complex tools or lock-in.",
       p2:"Simple web apps that turn CSV files into clear insights and automation.",
       ctaApps:"→ View apps",
-      ctaPhilosophy:"→ How it works",
+      ctaPhilosophy:"How it works",
       side:"CSV-first • Automation • Visualization"
     },
     philosophy:{
       title:"Our philosophy",
-      p1:"Most people collect data.",
-      p2:"Very few actually use it.",
+      p1:"Most people collect data. Very few actually use it.",
       own:{title:"Your data is yours",li1:"CSV import/export",li2:"No closed formats",li3:"Full control",li4:"Leave anytime"},
       simple:{title:"Less friction",li1:"Fast input",li2:"Automatic calculations",li3:"Smart defaults",li4:"Clean UI"},
-      visual:{title:"Understanding through visuals",li1:"Charts",li2:"Trends",li3:"Comparisons",li4:"Meaning first"},
-      footer:"Data matters only when you understand it."
+      visual:{title:"Understanding through visuals",li1:"Charts",li2:"Trends",li3:"Comparisons",li4:"Meaning first"}
     },
     apps:{
       title:"Apps",
-      intro:"Each app solves a specific problem.",
-      finances:"Understand your personal finances.",
-      calories:"Simple daily food tracking."
+      intro:"Each app solves a specific problem, keeping the same philoshophy.",
+      finances:"Understand your personal finances and track spending patterns.",
+      calories:"Simple daily food tracking and caloric intake analysis."
+    },
+    footer:{privacy:"Privacy Policy"},
+    privacy:{
+      title:"Privacy Policy",
+      content:"<p>Metron Hub does not collect, store, or share your personal data. All applications run locally in your browser (Client-side). The CSV files you load never leave your device.</p>"
     }
   }
 };
 
-let lang =
-  localStorage.getItem("lang") ||
-  (navigator.language.startsWith("el") ? "el" : "en");
+let lang = localStorage.getItem("lang") || (navigator.language.startsWith("el") ? "el" : "en");
 
 function setLang(l){
   document.documentElement.lang=l;
@@ -362,7 +446,8 @@ function setLang(l){
     const keys=el.dataset.i18n.split(".");
     let v=translations[l];
     keys.forEach(k=>v=v?.[k]??"");
-    el.textContent=v;
+    if(el.tagName === "DIV" && keys[0] === "privacy") el.innerHTML = v;
+    else el.textContent=v;
   });
   document.getElementById("langToggle").textContent=l==="el"?"EN":"EL";
   lang=l;
@@ -370,7 +455,6 @@ function setLang(l){
 document.getElementById("langToggle").onclick=()=>setLang(lang==="el"?"en":"el");
 setLang(lang);
 
-/* REVEAL */
 const observer=new IntersectionObserver(entries=>{
   entries.forEach(e=>{
     if(e.isIntersecting){
